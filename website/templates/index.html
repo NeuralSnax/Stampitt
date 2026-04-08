@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrowdSafe Engine v3.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0c0a14;
+            --panel: #16122a;
+            --panel-light: #1e1838;
+            --border: #302850;
+            --border-glow: #5040a0;
+            --text: #d0d0e0;
+            --text-dim: #8080a0;
+            --cyan: #00c8ff;
+            --green: #00ff64;
+            --red: #ff0040;
+            --orange: #ff8c00;
+            --yellow: #ffdc00;
+            --purple: #a040ff;
+            --blue: #0060ff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Share Tech Mono', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                radial-gradient(ellipse at 20% 0%, rgba(0, 100, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(160, 0, 255, 0.06) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .grid-bg {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image:
+                linear-gradient(rgba(48,40,80,0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(48,40,80,0.15) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* HEADER */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--cyan);
+            text-shadow: 0 0 20px rgba(0, 200, 255, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .logo span {
+            color: var(--purple);
+        }
+
+        .header-meta {
+            display: flex;
+            gap: 24px;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+
+        .header-meta .live-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            animation: pulse 1.5s infinite;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+
+        .header-meta .live-dot.inactive {
+            background: var(--text-dim);
+            box-shadow: none;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* CONTROLS */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 12px;
+        }
+
+        .control-group label {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .control-group input, .control-group select {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--cyan);
+            padding: 4px 8px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            outline: none;
+        }
+
+        .control-group input:focus, .control-group select:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 8px rgba(0, 200, 255, 0.2);
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border: 1px solid;
+            border-radius: 6px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-start {
+            background: rgba(0, 255, 100, 0.1);
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .btn-start:hover {
+            background: rgba(0, 255, 100, 0.25);
+            box-shadow: 0 0 20px rgba(0, 255, 100, 0.3);
+        }
+
+        .btn-stop {
+            background: rgba(255, 0, 64, 0.1);
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .btn-stop:hover {
+            background: rgba(255, 0, 64, 0.25);
+            box-shadow: 0 0 20px rgba(255, 0, 64, 0.3);
+        }
+
+        /* MAIN LAYOUT */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        /* PANELS */
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--border);
+            background: var(--panel-light);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--cyan);
+        }
+
+        .panel-header .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--cyan);
+            margin-right: 8px;
+            box-shadow: 0 0 6px var(--cyan);
+        }
+
+        .panel-body { padding: 14px; }
+
+        /* VIDEO FEED */
+        .video-panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-wrapper {
+            position: relative;
+            background: #000;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .video-wrapper img {
+            width: 100%;
+            display: block;
+            aspect-ratio: 640/480;
+            object-fit: cover;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            padding: 8px 12px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+        }
+
+        .video-overlay .zone-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .video-overlay .timestamp {
+            color: var(--text-dim);
+        }
+
+        .video-overlay .threat-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+        }
+
+        .video-bottom {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 8px 12px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+        }
+
+        .video-bottom .people-count { color: var(--text); }
+        .video-bottom .density-info { color: var(--text-dim); }
+        .video-bottom .threat-level {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+        }
+
+        .no-signal {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 300px;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+        }
+
+        .no-signal .icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        /* STATUS BARS */
+        .status-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .status-item {
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px 12px;
+            text-align: center;
+        }
+
+        .status-item .label {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .status-item .value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .status-item .sub {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        /* RIGHT COLUMN */
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* RISK METER */
+        .risk-display {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+        }
+
+        .risk-ring {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            flex-shrink: 0;
+        }
+
+        .risk-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .risk-ring .ring-bg {
+            fill: none;
+            stroke: var(--panel-light);
+            stroke-width: 8;
+        }
+
+        .risk-ring .ring-fill {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;
+        }
+
+        .risk-ring .ring-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 900;
+        }
+
+        .risk-ring .ring-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, calc(-50% + 22px));
+            font-size: 0.55rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .risk-info { flex: 1; }
+
+        .risk-info .risk-level {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            text-shadow: 0 0 20px currentColor;
+        }
+
+        .risk-info .risk-desc {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        /* METRICS GRID */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .metric-card {
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+        .metric-card .metric-label {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .metric-card .metric-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .metric-card .metric-sub {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        /* DENSITY CHART */
+        .density-chart {
+            height: 120px;
+            position: relative;
+            margin-top: 8px;
+        }
+
+        .density-chart canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ALERT LOG */
+        .alert-list {
+            max-height: 200px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+
+        .alert-list::-webkit-scrollbar { width: 4px; }
+        .alert-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+        .alert-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(48,40,80,0.5);
+            font-size: 0.7rem;
+        }
+
+        .alert-item:last-child { border-bottom: none; }
+
+        .alert-item .alert-time {
+            color: var(--text-dim);
+            flex-shrink: 0;
+            font-size: 0.65rem;
+        }
+
+        .alert-item .alert-msg { flex: 1; }
+
+        .alert-item.warning { border-left: 2px solid var(--orange); padding-left: 8px; }
+        .alert-item.critical { border-left: 2px solid var(--red); padding-left: 8px; }
+
+        .no-alerts {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            padding: 24px;
+        }
+
+        .no-alerts .ok-icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            opacity: 0.4;
+        }
+
+        /* PHASE INDICATOR */
+        .phase-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 14px;
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .phase-indicator .phase-label {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .phase-indicator .phase-value {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+        }
+
+        /* SCAN LINE EFFECT */
+        @keyframes scanline {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .scanline {
+            position: absolute;
+            left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(to bottom, transparent, rgba(0,200,255,0.3), transparent);
+            animation: scanline 3s linear infinite;
+            pointer-events: none;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+        /* SOURCE TABS */
+        .source-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+
+        .source-tab {
+            padding: 4px 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: transparent;
+            color: var(--text-dim);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.65rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .source-tab.active {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            background: rgba(0,200,255,0.1);
+        }
+
+        .source-tab:hover { border-color: var(--cyan); }
+
+        #source-url-group {
+            display: none;
+        }
+
+        #source-url-group.visible { display: flex; }
+
+        /* GLOW BORDERS */
+        .glow-cyan { box-shadow: 0 0 20px rgba(0,200,255,0.2); }
+        .glow-red { box-shadow: 0 0 20px rgba(255,0,64,0.3); }
+        .glow-green { box-shadow: 0 0 20px rgba(0,255,100,0.2); }
+        .glow-orange { box-shadow: 0 0 20px rgba(255,140,0,0.2); }
+
+        /* NAV TABS */
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+        }
+
+        .nav-tab {
+            padding: 8px 24px;
+            border: 1px solid var(--border);
+            border-bottom: none;
+            border-radius: 6px 6px 0 0;
+            background: transparent;
+            color: var(--text-dim);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .nav-tab.active {
+            background: var(--panel);
+            border-color: var(--border);
+            color: var(--cyan);
+            border-bottom: 1px solid var(--panel);
+            margin-bottom: -1px;
+        }
+
+        .nav-tab:hover:not(.active) {
+            color: var(--text);
+            border-color: var(--border-glow);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* ANALYSIS LAYOUT */
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .analysis-full { grid-column: 1 / -1; }
+
+        @media (max-width: 900px) {
+            .analysis-grid { grid-template-columns: 1fr; }
+        }
+
+        /* INSIGHT CARDS */
+        .insight-card {
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .insight-card .insight-title {
+            font-size: 0.65rem;
+            color: var(--cyan);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .insight-card .insight-title .icon {
+            font-size: 0.9rem;
+        }
+
+        .insight-big-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .insight-sub {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+        }
+
+        .insight-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(48,40,80,0.5);
+            font-size: 0.7rem;
+        }
+
+        .insight-row:last-child { border-bottom: none; }
+
+        .insight-row .label { color: var(--text-dim); }
+        .insight-row .val { font-weight: 700; }
+
+        .trend-arrow {
+            font-size: 1.2rem;
+            margin-left: 6px;
+        }
+
+        .trend-up { color: var(--red); }
+        .trend-down { color: var(--green); }
+        .trend-stable { color: var(--yellow); }
+
+        /* RECOMMENDATION BANNER */
+        .rec-banner {
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .rec-banner .rec-icon {
+            font-size: 1.4rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .rec-banner .rec-content { flex: 1; }
+
+        .rec-banner .rec-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .rec-banner .rec-text {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+
+        .rec-banner.safe { border-color: rgba(0,255,100,0.3); }
+        .rec-banner.caution { border-color: rgba(255,220,0,0.3); }
+        .rec-banner.warning { border-color: rgba(255,140,0,0.3); }
+        .rec-banner.critical { border-color: rgba(255,0,64,0.3); }
+
+        /* PHASE BREAKDOWN */
+        .phase-bar-container {
+            display: flex;
+            height: 28px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 8px 0;
+            background: var(--panel);
+        }
+
+        .phase-segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.55rem;
+            font-weight: 700;
+            color: rgba(0,0,0,0.7);
+            transition: width 0.5s ease;
+            min-width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .phase-segment span { padding: 0 4px; }
+
+        /* STAT ROW */
+        .stat-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .stat-cell {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .stat-cell .sc-label {
+            font-size: 0.55rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .stat-cell .sc-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        /* FORECAST CHART */
+        .forecast-canvas {
+            width: 100%;
+            height: 100px;
+            display: block;
+        }
+
+        /* PROBABILITY GAUGE */
+        .prob-gauge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .prob-bar-wrap {
+            flex: 1;
+            height: 8px;
+            background: var(--panel);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .prob-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease, background 0.3s ease;
+        }
+
+        .prob-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 900;
+            min-width: 48px;
+            text-align: right;
+        }
+
+        /* ZONE HEALTH GRID */
+        .zone-health {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+
+        .zone-dot {
+            aspect-ratio: 1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.5rem;
+            font-weight: 700;
+            color: rgba(0,0,0,0.8);
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <header>
+            <div class="logo">CROWDSAGE <span>ENGINE</span> <small style="font-size:0.6rem;color:var(--text-dim);font-family:'Share Tech Mono',monospace;font-weight:400;letter-spacing:0;">v3.0</small></div>
+            <div class="header-meta">
+                <span id="runtime-display">RUNTIME: 00:00:00</span>
+                <span id="frames-display">FRAMES: 0</span>
+                <span><span class="live-dot inactive" id="live-dot"></span><span id="live-text">OFFLINE</span></span>
+            </div>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="monitor" onclick="switchTab('monitor')">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" style="vertical-align:middle;margin-right:6px"><rect x="1" y="2" width="10" height="7" rx="1"/><rect x="4" y="9" width="4" height="1"/><rect x="3" y="10" width="6" height="1"/></svg>
+                MONITOR
+            </button>
+            <button class="nav-tab" data-tab="analysis" onclick="switchTab('analysis')">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" style="vertical-align:middle;margin-right:6px"><rect x="1" y="8" width="2" height="3"/><rect x="5" y="5" width="2" height="6"/><rect x="9" y="2" width="2" height="9"/></svg>
+                ANALYSIS
+            </button>
+        </div>
+
+        <div id="tab-content-monitor" class="tab-content active">
+        <div class="controls">
+            <div class="source-tabs">
+                <button class="source-tab active" data-source="simulation">SIMULATION</button>
+                <button class="source-tab" data-source="webcam">WEBCAM</button>
+                <button class="source-tab" data-source="file">VIDEO FILE</button>
+            </div>
+
+            <div class="control-group">
+                <label>Zone</label>
+                <input type="text" id="zone-name" value="ZONE-ALPHA" maxlength="20">
+            </div>
+            <div class="control-group">
+                <label>Area (m2)</label>
+                <input type="number" id="area-sqm" value="500" min="10" max="10000">
+            </div>
+            <div class="control-group" id="source-url-group">
+                <label>URL/Path</label>
+                <input type="text" id="source-url" value="" placeholder="rtsp://... or /path/to/video.mp4">
+            </div>
+
+            <button class="btn btn-start" id="btn-start" onclick="startMonitoring()">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" style="vertical-align:middle;margin-right:6px"><polygon points="2,1 11,6 2,11"/></svg>
+                START
+            </button>
+            <button class="btn btn-stop" id="btn-stop" onclick="stopMonitoring()" style="display:none">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" style="vertical-align:middle;margin-right:6px"><rect x="1" y="1" width="10" height="10" rx="1"/></svg>
+                STOP
+            </button>
+        </div>
+
+        <div class="main-grid">
+            <!-- LEFT: Video + Status -->
+            <div>
+                <div class="panel video-panel">
+                    <div class="panel-header">
+                        <span class="dot"></span>
+                        <span id="panel-zone-name">LIVE FEED — SIMULATION</span>
+                    </div>
+                    <div class="panel-body" style="padding:0">
+                        <div class="video-wrapper">
+                            <img id="video-feed" src="" alt="No Signal" style="display:none">
+                            <div class="no-signal" id="no-signal">
+                                <div class="icon">&#9654;</div>
+                                <div>NO SIGNAL</div>
+                                <div style="margin-top:8px;font-size:0.65rem">Start monitoring to begin feed</div>
+                            </div>
+                            <div class="video-overlay" id="video-overlay" style="display:none">
+                                <span class="zone-tag" id="feed-zone">ZONE-ALPHA</span>
+                                <span class="timestamp" id="feed-timestamp">--:--:--</span>
+                                <span class="threat-tag" id="feed-threat">NOMINAL</span>
+                            </div>
+                            <div class="video-bottom" id="video-bottom" style="display:none">
+                                <span class="people-count" id="feed-count">0 people</span>
+                                <span class="density-info" id="feed-density">0.00/m2</span>
+                                <span class="threat-level" id="feed-status">SAFE</span>
+                            </div>
+                            <div class="scanline" id="scanline" style="display:none"></div>
+                        </div>
+                    </div>
+                    <div class="status-bar">
+                        <div class="status-item">
+                            <div class="label">People</div>
+                            <div class="value" id="metric-people" style="color:var(--cyan)">0</div>
+                            <div class="sub">DETECTED</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="label">Density</div>
+                            <div class="value" id="metric-density" style="color:var(--green)">0.00</div>
+                            <div class="sub">PER M2</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="label">Risk</div>
+                            <div class="value" id="metric-risk">0</div>
+                            <div class="sub">SCORE /100</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="label">Alerts</div>
+                            <div class="value" id="metric-alerts" style="color:var(--yellow)">0</div>
+                            <div class="sub">TRIGGERED</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Dashboard -->
+            <div class="right-col">
+                <!-- Risk Ring -->
+                <div class="panel">
+                    <div class="panel-header"><span class="dot"></span>RISK ASSESSMENT</div>
+                    <div class="panel-body">
+                        <div class="risk-display">
+                            <div class="risk-ring">
+                                <svg width="100" height="100" viewBox="0 0 100 100">
+                                    <circle class="ring-bg" cx="50" cy="50" r="42"/>
+                                    <circle class="ring-fill" id="risk-ring-fill" cx="50" cy="50" r="42"
+                                        stroke="var(--green)"
+                                        stroke-dasharray="264"
+                                        stroke-dashoffset="264"/>
+                                </svg>
+                                <div class="ring-value" id="risk-ring-value" style="color:var(--green)">0</div>
+                                <div class="ring-label">RISK SCORE</div>
+                            </div>
+                            <div class="risk-info">
+                                <div class="risk-level" id="risk-level-display" style="color:var(--green)">NOMINAL</div>
+                                <div class="risk-desc" id="risk-desc">All systems operational. Crowd density within safe limits.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Metrics -->
+                <div class="panel">
+                    <div class="panel-header"><span class="dot"></span>SYSTEM TELEMETRY</div>
+                    <div class="panel-body">
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <div class="metric-label">Peak Density</div>
+                                <div class="metric-value" id="meta-peak" style="color:var(--orange)">0.00</div>
+                                <div class="metric-sub">PEAK /M2</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-label">Total Detections</div>
+                                <div class="metric-value" id="meta-total" style="color:var(--purple)">0</div>
+                                <div class="metric-sub">CUMULATIVE</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-label">Zone</div>
+                                <div class="metric-value" id="meta-zone" style="color:var(--cyan);font-size:0.9rem">ZONE-A</div>
+                                <div class="metric-sub">MONITORING</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-label">Source</div>
+                                <div class="metric-value" id="meta-source" style="color:var(--text-dim);font-size:0.8rem">SIM</div>
+                                <div class="metric-sub">INPUT TYPE</div>
+                            </div>
+                        </div>
+
+                        <div class="phase-indicator">
+                            <span class="phase-label">THREAT PHASE:</span>
+                            <span class="phase-value" id="phase-display" style="color:var(--green)">SAFE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Density Chart -->
+                <div class="panel">
+                    <div class="panel-header"><span class="dot"></span>DENSITY TREND (120s)</div>
+                    <div class="panel-body">
+                        <div class="density-chart">
+                            <canvas id="density-canvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alert Log -->
+                <div class="panel">
+                    <div class="panel-header"><span class="dot"></span>ALERT LOG</div>
+                    <div class="panel-body">
+                        <div class="alert-list" id="alert-list">
+                            <div class="no-alerts">
+                                <div class="ok-icon">&#10003;</div>
+                                <div>ALL SYSTEMS NOMINAL</div>
+                                <div style="font-size:0.6rem;margin-top:4px">No alerts triggered</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isRunning = false;
+        let statusInterval = null;
+        let currentSource = 'simulation';
+        const riskRing = document.getElementById('risk-ring-fill');
+        const riskValue = document.getElementById('risk-ring-value');
+        const riskLevel = document.getElementById('risk-level-display');
+        const riskDesc = document.getElementById('risk-desc');
+        const densityCanvas = document.getElementById('density-canvas');
+        const ctx = densityCanvas.getContext('2d');
+        let densityHistory = [];
+
+        const RISK_COLORS = {
+            NOMINAL: { color: '#00ff64', desc: 'All systems operational. Crowd density within safe limits.' },
+            LOW: { color: '#00ff64', desc: 'Low risk. Continue monitoring.' },
+            GUARDED: { color: '#ffdc00', desc: 'Guarded status. Increase observation frequency.' },
+            ELEVATED: { color: '#ff8c00', desc: 'Elevated risk. Prepare intervention protocols.' },
+            EXTREME: { color: '#ff0040', desc: 'CRITICAL. Emergency protocol triggered. Evacuate zone.' },
+        };
+
+        const STATUS_COLORS = {
+            SAFE: '#00ff64', COMFORTABLE: '#00ff64', CAUTION: '#ffdc00',
+            WARNING: '#ff8c00', CRITICAL: '#ff0040',
+        };
+
+        // Source tab switching
+        document.querySelectorAll('.source-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.source-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentSource = tab.dataset.source;
+                const urlGroup = document.getElementById('source-url-group');
+                urlGroup.classList.toggle('visible', currentSource === 'file');
+            });
+        });
+
+        function startMonitoring() {
+            const zone = document.getElementById('zone-name').value || 'ZONE-ALPHA';
+            const area = parseFloat(document.getElementById('area-sqm').value) || 500;
+            let source = currentSource;
+            if (source === 'file') source = document.getElementById('source-url').value;
+
+            fetch('/api/start', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ source, zone_name: zone, area_sqm: area, event_name: 'CROWDSAGE ENGINE v3.0' }),
+            }).then(() => {
+                isRunning = true;
+                document.getElementById('btn-start').style.display = 'none';
+                document.getElementById('btn-stop').style.display = '';
+                document.getElementById('no-signal').style.display = 'none';
+                document.getElementById('video-feed').style.display = 'block';
+                document.getElementById('video-overlay').style.display = 'flex';
+                document.getElementById('video-bottom').style.display = 'flex';
+                document.getElementById('scanline').style.display = 'block';
+                document.getElementById('live-dot').classList.remove('inactive');
+                document.getElementById('live-text').textContent = 'LIVE';
+                document.getElementById('panel-zone-name').textContent = `LIVE FEED — ${source.toUpperCase()}`;
+
+                document.getElementById('video-feed').src = '/api/video_feed?' + Date.now();
+
+                statusInterval = setInterval(fetchStatus, 500);
+            });
+        }
+
+        function stopMonitoring() {
+            fetch('/api/stop', { method: 'POST' }).then(() => {
+                isRunning = false;
+                clearInterval(statusInterval);
+                document.getElementById('btn-start').style.display = '';
+                document.getElementById('btn-stop').style.display = 'none';
+                document.getElementById('video-feed').style.display = 'none';
+                document.getElementById('no-signal').style.display = 'flex';
+                document.getElementById('video-overlay').style.display = 'none';
+                document.getElementById('video-bottom').style.display = 'none';
+                document.getElementById('scanline').style.display = 'none';
+                document.getElementById('live-dot').classList.add('inactive');
+                document.getElementById('live-text').textContent = 'OFFLINE';
+                document.getElementById('panel-zone-name').textContent = 'LIVE FEED — IDLE';
+                document.getElementById('video-feed').src = '';
+            });
+        }
+
+        function fetchStatus() {
+            fetch('/api/status')
+                .then(r => r.json())
+                .then(data => {
+                    updateDashboard(data);
+                })
+                .catch(() => {});
+        }
+
+        function updateDashboard(d) {
+            // Header
+            document.getElementById('runtime-display').textContent = `RUNTIME: ${d.runtime}`;
+            document.getElementById('frames-display').textContent = `FRAMES: ${d.frames}`;
+
+            // Video overlay
+            document.getElementById('feed-zone').textContent = d.zone_name;
+            document.getElementById('feed-timestamp').textContent = d.runtime.split(':')[2] ? `${d.runtime.split(':')[0]}:${d.runtime.split(':')[1]}:${d.runtime.split(':')[2]}` : d.runtime;
+            document.getElementById('feed-threat').textContent = d.threat_level;
+            document.getElementById('feed-threat').style.color = d.threat_color;
+            document.getElementById('feed-count').textContent = `${d.count} people`;
+            document.getElementById('feed-density').textContent = `${d.density.toFixed(2)}/m2`;
+            const statusColor = STATUS_COLORS[d.status] || '#00ff64';
+            document.getElementById('feed-status').textContent = d.status;
+            document.getElementById('feed-status').style.color = statusColor;
+
+            // Metrics
+            document.getElementById('metric-people').textContent = d.count;
+            document.getElementById('metric-density').textContent = d.density.toFixed(2);
+            document.getElementById('metric-risk').textContent = d.risk_score;
+            document.getElementById('metric-risk').style.color = statusColor;
+            document.getElementById('metric-alerts').textContent = d.alerts.length;
+            document.getElementById('meta-peak').textContent = d.peak_density.toFixed(2);
+            document.getElementById('meta-total').textContent = d.total_detected;
+            document.getElementById('meta-zone').textContent = d.zone_name;
+            document.getElementById('meta-source').textContent = d.source_type === 'simulation' ? 'SIM' : d.source_type.toUpperCase().substring(0, 3);
+
+            // Phase
+            const phaseDisplay = document.getElementById('phase-display');
+            phaseDisplay.textContent = d.phase;
+            phaseDisplay.style.color = STATUS_COLORS[d.status] || '#00ff64';
+
+            // Risk ring
+            const ringValue = document.getElementById('risk-ring-value');
+            const ringFill = document.getElementById('risk-ring-fill');
+            const riskLevelDisplay = document.getElementById('risk-level-display');
+            const riskDescEl = document.getElementById('risk-desc');
+
+            const circumference = 264;
+            const offset = circumference - (d.risk_score / 100) * circumference;
+            ringFill.style.strokeDashoffset = offset;
+            ringValue.textContent = d.risk_score;
+            ringValue.style.color = d.status_color;
+            ringFill.style.stroke = d.status_color;
+
+            riskLevelDisplay.textContent = d.threat_level;
+            riskLevelDisplay.style.color = d.threat_color;
+            const riskInfo = RISK_COLORS[d.threat_level] || RISK_COLORS.NOMINAL;
+            riskDescEl.textContent = riskInfo.desc;
+
+            // Density chart
+            if (d.density_history) {
+                densityHistory = d.density_history;
+                drawDensityChart();
+            }
+
+            // Alerts
+            const alertList = document.getElementById('alert-list');
+            if (d.alerts && d.alerts.length > 0) {
+                alertList.innerHTML = d.alerts.map(a => {
+                    const cls = a.status === 'CRITICAL' ? 'critical' : 'warning';
+                    const ts = a.timestamp ? a.timestamp.split('T')[1].substring(0, 8) : '--:--:--';
+                    const color = a.status === 'CRITICAL' ? '#ff0040' : '#ff8c00';
+                    return `<div class="alert-item ${cls}">
+                        <span class="alert-time">${ts}</span>
+                        <span class="alert-msg" style="color:${color}">${a.message}</span>
+                    </div>`;
+                }).join('');
+            }
+        }
+
+        function drawDensityChart() {
+            const w = densityCanvas.parentElement.offsetWidth;
+            const h = densityCanvas.parentElement.offsetHeight;
+            densityCanvas.width = w;
+            densityCanvas.height = h;
+
+            ctx.clearRect(0, 0, w, h);
+
+            if (densityHistory.length < 2) return;
+
+            const maxVal = Math.max(...densityHistory, 8);
+            const pad = 4;
+            const chartW = w - 2 * pad;
+            const chartH = h - 2 * pad;
+
+            // Threshold lines
+            [2, 4, 5, 7].forEach(threshold => {
+                const y = pad + chartH - (threshold / maxVal) * chartH;
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(48,40,80,0.5)';
+                ctx.lineWidth = 0.5;
+                ctx.moveTo(pad, y);
+                ctx.lineTo(w - pad, y);
+                ctx.stroke();
+            });
+
+            // Fill area
+            ctx.beginPath();
+            densityHistory.forEach((v, i) => {
+                const x = pad + (i / (densityHistory.length - 1)) * chartW;
+                const y = pad + chartH - (v / maxVal) * chartH;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            const lastX = pad + chartW;
+            const baseY = pad + chartH;
+            ctx.lineTo(lastX, baseY);
+            ctx.lineTo(pad, baseY);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(0,200,255,0.08)';
+            ctx.fill();
+
+            // Line
+            ctx.beginPath();
+            densityHistory.forEach((v, i) => {
+                const x = pad + (i / (densityHistory.length - 1)) * chartW;
+                const y = pad + chartH - (v / maxVal) * chartH;
+                const color = v >= 7 ? '#ff0040' : v >= 5 ? '#ff8c00' : v >= 4 ? '#ffdc00' : '#00ff64';
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.5;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+        }
+
+        // Init
+        fetchStatus();
+    </script>
+</body>
+</html>
