@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrowdSafe Engine v3.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0c0a14;
+            --panel: #16122a;
+            --panel-light: #1e1838;
+            --border: #302850;
+            --border-glow: #5040a0;
+            --text: #d0d0e0;
+            --text-dim: #8080a0;
+            --cyan: #00c8ff;
+            --green: #00ff64;
+            --red: #ff0040;
+            --orange: #ff8c00;
+            --yellow: #ffdc00;
+            --purple: #a040ff;
+            --blue: #0060ff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Share Tech Mono', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                radial-gradient(ellipse at 20% 0%, rgba(0, 100, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(160, 0, 255, 0.06) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .grid-bg {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image:
+                linear-gradient(rgba(48,40,80,0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(48,40,80,0.15) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* HEADER */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--cyan);
+            text-shadow: 0 0 20px rgba(0, 200, 255, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .logo span { color: var(--purple); }
+
+        .header-meta {
+            display: flex;
+            gap: 24px;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+
+        .header-meta .live-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            animation: pulse 1.5s infinite;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+
+        .header-meta .live-dot.inactive {
+            background: var(--text-dim);
+            box-shadow: none;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* NAV TABS */
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+        }
+
+        .nav-tab {
+            padding: 8px 24px;
+            border: 1px solid var(--border);
+            border-bottom: none;
+            border-radius: 6px 6px 0 0;
+            background: transparent;
+            color: var(--text-dim);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .nav-tab.active {
+            background: var(--panel);
+            border-color: var(--border);
+            color: var(--cyan);
+            border-bottom: 1px solid var(--panel);
+            margin-bottom: -1px;
+        }
+
+        .nav-tab:hover:not(.active) {
+            color: var(--text);
+            border-color: var(--border-glow);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* CONTROLS */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 12px;
+        }
+
+        .control-group label {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .control-group input, .control-group select {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--cyan);
+            padding: 4px 8px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            outline: none;
+        }
+
+        .control-group input:focus, .control-group select:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 8px rgba(0, 200, 255, 0.2);
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border: 1px solid;
+            border-radius: 6px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-start {
+            background: rgba(0, 255, 100, 0.1);
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .btn-start:hover {
+            background: rgba(0, 255, 100, 0.25);
+            box-shadow: 0 0 20px rgba(0, 255, 100, 0.3);
+        }
+
+        .btn-stop {
+            background: rgba(255, 0, 64, 0.1);
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .btn-stop:hover {
+            background: rgba(255, 0, 64, 0.25);
+            box-shadow: 0 0 20px rgba(255, 0, 64, 0.3);
+        }
+
+        /* MAIN LAYOUT */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        /* PANELS */
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--border);
+            background: var(--panel-light);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--cyan);
+        }
+
+        .panel-header .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--cyan);
+            margin-right: 8px;
+            box-shadow: 0 0 6px var(--cyan);
+        }
+
+        .panel-body { padding: 14px; }
+
+        /* VIDEO FEED */
+        .video-panel { display: flex; flex-direction: column; }
+
+        .video-wrapper {
+            position: relative;
+            background: #000;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        #video-canvas {
+            width: 100%;
+            display: block;
+            aspect-ratio: 640/480;
+            object-fit: cover;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            padding: 8px 12px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+        }
+
+        .video-overlay .zone-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .video-overlay .timestamp { color: var(--text-dim); }
+        .video-overlay .threat-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+        }
+
+        .video-bottom {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 8px 12px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+        }
+
+        .video-bottom .people-count { color: var(--text); }
+        .video-bottom .density-info { color: var(--text-dim); }
+        .video-bottom .threat-level {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+        }
+
+        .no-signal {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 300px;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+        }
+
+        .no-signal .icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .scanline {
+            position: absolute;
+            left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(to bottom, transparent, rgba(0,200,255,0.3), transparent);
+            animation: scanline 3s linear infinite;
+            pointer-events: none;
+            top: 0;
+        }
+
+        @keyframes scanline {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        /* STATUS BARS */
+        .status-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .status-item {
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px 12px;
+            text-align: center;
+        }
+
+        .status-item .label {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .status-item .value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .status-item .sub {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        /* RIGHT COLUMN */
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* RISK METER */
+        .risk-display {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+        }
+
+        .risk-ring {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            flex-shrink: 0;
+        }
+
+        .risk-ring svg { transform: rotate(-90deg); }
+
+        .risk-ring .ring-bg {
+            fill: none;
+            stroke: var(--panel-light);
+            stroke-width: 8;
+        }
+
+        .risk-ring .ring-fill {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;
+        }
+
+        .risk-ring .ring-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 900;
+        }
+
+        .risk-ring .ring-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, calc(-50% + 22px));
+            font-size: 0.55rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .risk-info { flex: 1; }
+
+        .risk-info .risk-level {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            text-shadow: 0 0 20px currentColor;
+        }
+
+        .risk-info .risk-desc {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        /* METRICS GRID */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .metric-card {
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+        .metric-card .metric-label {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .metric-card .metric-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .metric-card .metric-sub {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        /* DENSITY CHART */
+        .density-chart {
+            height: 120px;
+            position: relative;
+            margin-top: 8px;
+        }
+
+        .density-chart canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ALERT LOG */
+        .alert-list {
+            max-height: 200px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+
+        .alert-list::-webkit-scrollbar { width: 4px; }
+        .alert-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+        .alert-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(48,40,80,0.5);
+            font-size: 0.7rem;
+        }
+
+        .alert-item:last-child { border-bottom: none; }
+        .alert-item .alert-time { color: var(--text-dim); flex-shrink: 0; font-size: 0.65rem; }
+        .alert-item .alert-msg { flex: 1; }
+        .alert-item.warning { border-left: 2px solid var(--orange); padding-left: 8px; }
+        .alert-item.critical { border-left: 2px solid var(--red); padding-left: 8px; }
+
+        .no-alerts {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            padding: 24px;
+        }
+
+        .no-alerts .ok-icon { font-size: 1.5rem; margin-bottom: 8px; opacity: 0.4; }
+
+        /* PHASE INDICATOR */
+        .phase-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 14px;
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .phase-indicator .phase-label {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .phase-indicator .phase-value {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+        /* =================== ANALYSIS TAB =================== */
+
+        /* ANALYSIS LAYOUT */
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .analysis-full { grid-column: 1 / -1; }
+
+        @media (max-width: 900px) {
+            .analysis-grid { grid-template-columns: 1fr; }
+        }
+
+        /* INSIGHT CARDS */
+        .insight-card {
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .insight-card .insight-title {
+            font-size: 0.65rem;
+            color: var(--cyan);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .insight-card .insight-title .icon { font-size: 0.9rem; }
+
+        .insight-big-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .insight-sub { font-size: 0.65rem; color: var(--text-dim); }
+
+        .insight-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(48,40,80,0.5);
+            font-size: 0.7rem;
+        }
+
+        .insight-row:last-child { border-bottom: none; }
+        .insight-row .label { color: var(--text-dim); }
+        .insight-row .val { font-weight: 700; }
+
+        .trend-arrow { font-size: 1.2rem; margin-left: 6px; }
+        .trend-up { color: var(--red); }
+        .trend-down { color: var(--green); }
+        .trend-stable { color: var(--yellow); }
+
+        /* RECOMMENDATION BANNER */
+        .rec-banner {
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .rec-banner .rec-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+        .rec-banner .rec-content { flex: 1; }
+        .rec-banner .rec-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .rec-banner .rec-text {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+
+        .rec-banner.safe { border-color: rgba(0,255,100,0.3); }
+        .rec-banner.caution { border-color: rgba(255,220,0,0.3); }
+        .rec-banner.warning { border-color: rgba(255,140,0,0.3); }
+        .rec-banner.critical { border-color: rgba(255,0,64,0.3); }
+
+        /* PHASE BREAKDOWN BAR */
+        .phase-bar-container {
+            display: flex;
+            height: 28px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 8px 0;
+            background: var(--panel);
+        }
+
+        .phase-segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.55rem;
+            font-weight: 700;
+            color: rgba(0,0,0,0.7);
+            transition: width 0.5s ease;
+            min-width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .phase-segment span { padding: 0 4px; }
+
+        /* STAT ROW */
+        .stat-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .stat-cell {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .stat-cell .sc-label {
+            font-size: 0.55rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .stat-cell .sc-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        /* FORECAST CHART */
+        .forecast-canvas {
+            width: 100%;
+            height: 100px;
+            display: block;
+        }
+
+        /* PROBABILITY GAUGE */
+        .prob-gauge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .prob-bar-wrap {
+            flex: 1;
+            height: 8px;
+            background: var(--panel);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .prob-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease, background 0.3s ease;
+        }
+
+        .prob-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 900;
+            min-width: 48px;
+            text-align: right;
+        }
+
+        /* OUTPUT INSIGHTS */
+        .output-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 700px) {
+            .output-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .output-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .output-card .oc-icon { font-size: 1.4rem; margin-bottom: 6px; }
+        .output-card .oc-label {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .output-card .oc-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .output-card .oc-sub {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        .output-card.alert-card {
+            border-color: rgba(255,0,64,0.3);
+        }
+
+        .output-card.warn-card {
+            border-color: rgba(255,140,0,0.3);
+        }
+
+        /* PREDICTION BADGE */
+        .pred-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .pred-safe { background: rgba(0,255,100,0.15); color: var(--green); }
+        .pred-caution { background: rgba(255,220,0,0.15); color: var(--yellow); }
+        .pred-warning { background: rgba(255,140,0,0.15); color: var(--orange); }
+        .pred-critical { background: rgba(255,0,64,0.15); color: var(--red); }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            border-top: 1px solid var(--border);
+            margin-top: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+
+        <!-- HEADER -->
+        <header>
+            <div class="logo">CROWDSAGE <span>ENGINE</span>
+                <small style="font-size:0.6rem;color:var(--text-dim);font-family:'Share Tech Mono',monospace;font-weight:400;letter-spacing:0;">v3.0</small>
+            </div>
+            <div class="header-meta">
+                <span id="runtime-display">RUNTIME: 00:00:00</span>
+                <span id="frames-display">FRAMES: 0</span>
+                <span><span class="live-dot inactive" id="live-dot"></span><span id="live-text">OFFLINE</span></span>
+            </div>
+        </header>
+
+        <!-- NAV TABS -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="monitor" onclick="switchTab('monitor')">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" style="vertical-align:middle;margin-right:6px"><rect x="1" y="2" width="10" height="7" rx="1"/><rect x="4" y="9" width="4" height="1"/><rect x="3" y="10" width="6" height="1"/></svg>
+                MONITOR
+            </button>
+            <button class="nav-tab" data-tab="analysis" onclick="switchTab('analysis')">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" style="vertical-align:middle;margin-right:6px"><rect x="1" y="8" width="2" height="3"/><rect x="5" y="5" width="2" height="6"/><rect x="9" y="2" width="2" height="9"/></svg>
+                ANALYSIS
+            </button>
+        </div>
+
+        <!-- ===================== MONITOR TAB ===================== -->
+        <div id="tab-content-monitor" class="tab-content active">
+
+            <!-- CONTROLS -->
+            <div class="controls">
+                <div class="control-group">
+                    <label>Zone</label>
+                    <input type="text" id="zone-name" value="ZONE-ALPHA" maxlength="20">
+                </div>
+                <div class="control-group">
+                    <label>Area (m2)</label>
+                    <input type="number" id="area-sqm" value="500" min="10" max="10000">
+                </div>
+                <div class="control-group">
+                    <label>FPS</label>
+                    <input type="number" id="sim-fps" value="10" min="1" max="30">
+                </div>
+                <button class="btn btn-start" id="btn-start" onclick="startSimulation()">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" style="vertical-align:middle;margin-right:6px"><polygon points="2,1 11,6 2,11"/></svg>
+                    START
+                </button>
+                <button class="btn btn-stop" id="btn-stop" onclick="stopSimulation()" style="display:none">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" style="vertical-align:middle;margin-right:6px"><rect x="1" y="1" width="10" height="10" rx="1"/></svg>
+                    STOP
+                </button>
+            </div>
+
+            <!-- MAIN GRID -->
+            <div class="main-grid">
+                <!-- LEFT: Video + Status -->
+                <div>
+                    <div class="panel video-panel">
+                        <div class="panel-header">
+                            <span class="dot"></span>
+                            <span id="panel-zone-name">LIVE FEED — SIMULATION</span>
+                        </div>
+                        <div class="panel-body" style="padding:0">
+                            <div class="video-wrapper">
+                                <canvas id="video-canvas" style="display:none"></canvas>
+                                <div class="no-signal" id="no-signal">
+                                    <div class="icon">&#9654;</div>
+                                    <div>NO SIGNAL</div>
+                                    <div style="margin-top:8px;font-size:0.65rem">Press START to begin simulation</div>
+                                </div>
+                                <div class="video-overlay" id="video-overlay" style="display:none">
+                                    <span class="zone-tag" id="feed-zone">ZONE-ALPHA</span>
+                                    <span class="timestamp" id="feed-timestamp">--:--:--</span>
+                                    <span class="threat-tag" id="feed-threat">NOMINAL</span>
+                                </div>
+                                <div class="video-bottom" id="video-bottom" style="display:none">
+                                    <span class="people-count" id="feed-count">0 people</span>
+                                    <span class="density-info" id="feed-density">0.00/m2</span>
+                                    <span class="threat-level" id="feed-status">SAFE</span>
+                                </div>
+                                <div class="scanline" id="scanline" style="display:none"></div>
+                            </div>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-item">
+                                <div class="label">People</div>
+                                <div class="value" id="metric-people" style="color:var(--cyan)">0</div>
+                                <div class="sub">DETECTED</div>
+                            </div>
+                            <div class="status-item">
+                                <div class="label">Density</div>
+                                <div class="value" id="metric-density" style="color:var(--green)">0.00</div>
+                                <div class="sub">PER M2</div>
+                            </div>
+                            <div class="status-item">
+                                <div class="label">Risk</div>
+                                <div class="value" id="metric-risk">0</div>
+                                <div class="sub">SCORE /100</div>
+                            </div>
+                            <div class="status-item">
+                                <div class="label">Alerts</div>
+                                <div class="value" id="metric-alerts" style="color:var(--yellow)">0</div>
+                                <div class="sub">TRIGGERED</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Dashboard -->
+                <div class="right-col">
+                    <!-- Risk Ring -->
+                    <div class="panel">
+                        <div class="panel-header"><span class="dot"></span>RISK ASSESSMENT</div>
+                        <div class="panel-body">
+                            <div class="risk-display">
+                                <div class="risk-ring">
+                                    <svg width="100" height="100" viewBox="0 0 100 100">
+                                        <circle class="ring-bg" cx="50" cy="50" r="42"/>
+                                        <circle class="ring-fill" id="risk-ring-fill" cx="50" cy="50" r="42"
+                                            stroke="var(--green)"
+                                            stroke-dasharray="264"
+                                            stroke-dashoffset="264"/>
+                                    </svg>
+                                    <div class="ring-value" id="risk-ring-value" style="color:var(--green)">0</div>
+                                    <div class="ring-label">RISK SCORE</div>
+                                </div>
+                                <div class="risk-info">
+                                    <div class="risk-level" id="risk-level-display" style="color:var(--green)">NOMINAL</div>
+                                    <div class="risk-desc" id="risk-desc">All systems operational. Crowd density within safe limits.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics -->
+                    <div class="panel">
+                        <div class="panel-header"><span class="dot"></span>SYSTEM TELEMETRY</div>
+                        <div class="panel-body">
+                            <div class="metrics-grid">
+                                <div class="metric-card">
+                                    <div class="metric-label">Peak Density</div>
+                                    <div class="metric-value" id="meta-peak" style="color:var(--orange)">0.00</div>
+                                    <div class="metric-sub">PEAK /M2</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-label">Total Detections</div>
+                                    <div class="metric-value" id="meta-total" style="color:var(--purple)">0</div>
+                                    <div class="metric-sub">CUMULATIVE</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-label">Zone</div>
+                                    <div class="metric-value" id="meta-zone" style="color:var(--cyan);font-size:0.9rem">ZONE-A</div>
+                                    <div class="metric-sub">MONITORING</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-label">Source</div>
+                                    <div class="metric-value" id="meta-source" style="color:var(--text-dim);font-size:0.8rem">SIM</div>
+                                    <div class="metric-sub">INPUT TYPE</div>
+                                </div>
+                            </div>
+                            <div class="phase-indicator">
+                                <span class="phase-label">THREAT PHASE:</span>
+                                <span class="phase-value" id="phase-display" style="color:var(--green)">SAFE</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Density Chart -->
+                    <div class="panel">
+                        <div class="panel-header"><span class="dot"></span>DENSITY TREND (120s)</div>
+                        <div class="panel-body">
+                            <div class="density-chart">
+                                <canvas id="density-canvas"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alert Log -->
+                    <div class="panel">
+                        <div class="panel-header"><span class="dot"></span>ALERT LOG</div>
+                        <div class="panel-body">
+                            <div class="alert-list" id="alert-list">
+                                <div class="no-alerts">
+                                    <div class="ok-icon">&#10003;</div>
+                                    <div>ALL SYSTEMS NOMINAL</div>
+                                    <div style="font-size:0.6rem;margin-top:4px">No alerts triggered</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== ANALYSIS TAB ===================== -->
+        <div id="tab-content-analysis" class="tab-content">
+            <div class="analysis-grid">
+
+                <!-- Summary Stats -->
+                <div class="insight-card analysis-full">
+                    <div class="insight-title"><span class="icon">&#9881;</span> SESSION SUMMARY</div>
+                    <div class="stat-row">
+                        <div class="stat-cell">
+                            <div class="sc-label">Avg Density</div>
+                            <div class="sc-val" id="ana-avg-density" style="color:var(--cyan)">0.00</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="sc-label">Max Density</div>
+                            <div class="sc-val" id="ana-max-density" style="color:var(--red)">0.00</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="sc-label">Std Deviation</div>
+                            <div class="sc-val" id="ana-std-density" style="color:var(--yellow)">0.00</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="sc-label">Total Alerts</div>
+                            <div class="sc-val" id="ana-total-alerts" style="color:var(--orange)">0</div>
+                        </div>
+                    </div>
+                    <div class="phase-bar-container" id="phase-bar">
+                        <div class="phase-segment" style="background:#00ff64;width:100%"><span>SAFE</span></div>
+                        <div class="phase-segment" style="background:#00cc44;width:0%"><span>COMF</span></div>
+                        <div class="phase-segment" style="background:#ffdc00;width:0%"><span>CAUT</span></div>
+                        <div class="phase-segment" style="background:#ff8c00;width:0%"><span>WARN</span></div>
+                        <div class="phase-segment" style="background:#ff0040;width:0%"><span>CRIT</span></div>
+                    </div>
+                </div>
+
+                <!-- Key Output Insights -->
+                <div class="insight-card analysis-full">
+                    <div class="insight-title"><span class="icon">&#9883;</span> KEY OUTPUT INSIGHTS</div>
+                    <div class="output-grid">
+                        <div class="output-card">
+                            <div class="oc-icon">&#128176;</div>
+                            <div class="oc-label">Crowd Flow Rate</div>
+                            <div class="oc-value" id="out-flow-rate" style="color:var(--cyan)">--</div>
+                            <div class="oc-sub">people/sec</div>
+                        </div>
+                        <div class="output-card">
+                            <div class="oc-icon">&#9888;</div>
+                            <div class="oc-label">Congestion Level</div>
+                            <div class="oc-value" id="out-congestion" style="color:var(--green)">LOW</div>
+                            <div class="oc-sub" id="out-congestion-sub">Below threshold</div>
+                        </div>
+                        <div class="output-card">
+                            <div class="oc-icon">&#9201;</div>
+                            <div class="oc-label">Time to Clear</div>
+                            <div class="oc-value" id="out-clear-time" style="color:var(--cyan)">--</div>
+                            <div class="oc-sub">at current rate</div>
+                        </div>
+                        <div class="output-card">
+                            <div class="oc-icon">&#9650;</div>
+                            <div class="oc-label">Peak Forecast</div>
+                            <div class="oc-value" id="out-peak-forecast" style="color:var(--yellow)">--</div>
+                            <div class="oc-sub" id="out-peak-sub">in next 30s</div>
+                        </div>
+                        <div class="output-card warn-card">
+                            <div class="oc-icon">&#9888;</div>
+                            <div class="oc-label">Safety Index</div>
+                            <div class="oc-value" id="out-safety-index" style="color:var(--green)">100</div>
+                            <div class="oc-sub">out of 100</div>
+                        </div>
+                        <div class="output-card">
+                            <div class="oc-icon">&#128737;</div>
+                            <div class="oc-label">Required Action</div>
+                            <div class="oc-value" id="out-action" style="color:var(--green);font-size:0.75rem">NONE</div>
+                            <div class="oc-sub">based on current state</div>
+                        </div>
+                        <div class="output-card">
+                            <div class="oc-icon">&#128137;</div>
+                            <div class="oc-label">Zone Capacity</div>
+                            <div class="oc-value" id="out-capacity" style="color:var(--cyan)">0%</div>
+                            <div class="oc-sub">utilized</div>
+                        </div>
+                        <div class="output-card">
+                            <div class="oc-icon">&#128293;</div>
+                            <div class="oc-label">Pressure Index</div>
+                            <div class="oc-value" id="out-pressure" style="color:var(--green)">LOW</div>
+                            <div class="oc-sub">crowd pressure</div>
+                        </div>
+                        <div class="output-card">
+                            <div class="oc-icon">&#128172;</div>
+                            <div class="oc-label">Comm. Status</div>
+                            <div class="oc-value" id="out-comms" style="color:var(--green)">OK</div>
+                            <div class="oc-sub">systems online</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Risk Trend -->
+                <div class="insight-card">
+                    <div class="insight-title"><span class="icon">&#10548;</span> RISK TREND ANALYSIS</div>
+                    <div class="insight-big-value" id="ana-trend-value" style="color:var(--yellow)">
+                        STABLE <span class="trend-arrow trend-stable">&#8594;</span>
+                    </div>
+                    <div class="insight-sub" id="ana-trend-desc">Insufficient data for trend analysis</div>
+                    <div style="margin-top:10px">
+                        <div class="insight-row">
+                            <span class="label">Rate of Change</span>
+                            <span class="val" id="ana-rate-change" style="color:var(--cyan)">-- /sec</span>
+                        </div>
+                        <div class="insight-row">
+                            <span class="label">5-Tick Avg Density</span>
+                            <span class="val" id="ana-5s-avg" style="color:var(--cyan)">0.00</span>
+                        </div>
+                        <div class="insight-row">
+                            <span class="label">15-Tick Avg Density</span>
+                            <span class="val" id="ana-15s-avg" style="color:var(--cyan)">0.00</span>
+                        </div>
+                        <div class="insight-row">
+                            <span class="label">Trajectory</span>
+                            <span class="val" id="ana-trajectory" style="color:var(--yellow)">UNKNOWN</span>
+                        </div>
+                        <div class="insight-row">
+                            <span class="label">Momentum</span>
+                            <span class="val" id="ana-momentum" style="color:var(--yellow)">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Threshold Analysis -->
+                <div class="insight-card">
+                    <div class="insight-title"><span class="icon">&#9888;</span> THRESHOLD ANALYSIS</div>
+                    <div class="insight-big-value" id="ana-threshold-status" style="color:var(--green)">SAFE</div>
+                    <div class="insight-sub" id="ana-threshold-desc">All thresholds within safe limits</div>
+                    <div style="margin-top:10px">
+                        <div class="insight-row">
+                            <span class="label">Distance to CAUTION</span>
+                            <span class="val" id="ana-dist-caution" style="color:var(--yellow)">--</span>
+                        </div>
+                        <div class="insight-row">
+                            <span class="label">Distance to WARNING</span>
+                            <span class="val" id="ana-dist-warning" style="color:var(--orange)">--</span>
+                        </div>
+                        <div class="insight-row">
+                            <span class="label">Distance to CRITICAL</span>
+                            <span class="val" id="ana-dist-critical" style="color:var(--red)">--</span>
+                        </div>
+                        <div class="insight-row">
+                            <span class="label">Zone Capacity Used</span>
+                            <span class="val" id="ana-capacity" style="color:var(--cyan)">0%</span>
+                        </div>
+                        <div class="insight-row">
+                            <span class="label">Threshold Margin</span>
+                            <span class="val" id="ana-margin" style="color:var(--green)">SAFE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prediction -->
+                <div class="insight-card">
+                    <div class="insight-title"><span class="icon">&#9784;</span> FORECAST (30s)</div>
+                    <div style="margin-bottom:8px">
+                        <div class="insight-row">
+                            <span class="label">Predicted Density</span>
+                            <span class="val" id="ana-pred-density" style="color:var(--cyan)">--</span>
+                        </div>
+                        <div class="insight-row">
+                            <span class="label">Predicted Status</span>
+                            <span class="val" id="ana-pred-status"><span class="pred-badge pred-safe">--</span></span>
+                        </div>
+                        <div class="insight-row">
+                            <span class="label">Time to CAUTION</span>
+                            <span class="val" id="ana-time-caution" style="color:var(--yellow)">--</span>
+                        </div>
+                        <div class="insight-row">
+                            <span class="label">Time to CRITICAL</span>
+                            <span class="val" id="ana-time-critical" style="color:var(--red)">--</span>
+                        </div>
+                    </div>
+                    <canvas id="forecast-canvas" class="forecast-canvas"></canvas>
+                    <div style="font-size:0.55rem;color:var(--text-dim);text-align:center">Historical (solid cyan) | Forecast (dashed purple)</div>
+                </div>
+
+                <!-- Incident Probability -->
+                <div class="insight-card">
+                    <div class="insight-title"><span class="icon">&#9888;</span> INCIDENT PROBABILITY</div>
+                    <div class="prob-gauge">
+                        <div class="prob-bar-wrap">
+                            <div class="prob-bar-fill" id="prob-bar" style="width:0%;background:var(--green)"></div>
+                        </div>
+                        <div class="prob-val" id="prob-val" style="color:var(--green)">0%</div>
+                    </div>
+                    <div class="insight-sub" id="ana-incident-desc" style="margin-top:8px">No significant incident probability detected</div>
+                    <div style="margin-top:10px">
+                        <div class="insight-row">
+                            <span class="label">Density Score</span>
+                            <span class="val" id="ana-prob-density" style="color:var(--cyan)">0</span>
+                        </div>
+                        <div class="insight-row">
+                            <span class="label">Velocity Score</span>
+                            <span class="val" id="ana-prob-velocity" style="color:var(--yellow)">0</span>
+                        </div>
+                        <div class="insight-row">
+                            <span class="label">Trend Score</span>
+                            <span class="val" id="ana-prob-trend" style="color:var(--orange)">0</span>
+                        </div>
+                        <div class="insight-row">
+                            <span class="label">Alert History Score</span>
+                            <span class="val" id="ana-prob-alerts" style="color:var(--red)">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="insight-card analysis-full">
+                    <div class="insight-title"><span class="icon">&#9734;</span> SAFETY RECOMMENDATIONS</div>
+                    <div class="rec-banner safe" id="rec-1" style="margin-bottom:8px">
+                        <span class="rec-icon">&#10003;</span>
+                        <div class="rec-content">
+                            <div class="rec-title" style="color:var(--green)">ALL SYSTEMS NOMINAL</div>
+                            <div class="rec-text">Current crowd density is within safe limits. Continue routine monitoring and maintain standard security protocols.</div>
+                        </div>
+                    </div>
+                    <div class="rec-banner caution" id="rec-2" style="margin-bottom:8px;display:none">
+                        <span class="rec-icon">&#9888;</span>
+                        <div class="rec-content">
+                            <div class="rec-title" style="color:var(--yellow)">INCREASE MONITORING FREQUENCY</div>
+                            <div class="rec-text">Density approaching caution threshold. Increase visual inspection and prepare crowd control measures.</div>
+                        </div>
+                    </div>
+                    <div class="rec-banner warning" id="rec-3" style="margin-bottom:8px;display:none">
+                        <span class="rec-icon">&#9888;</span>
+                        <div class="rec-content">
+                            <div class="rec-title" style="color:var(--orange)">ACTIVATE CROWD CONTROL</div>
+                            <div class="rec-text">High density detected. Deploy additional security personnel, open buffer zones, and prepare for crowd redirection.</div>
+                        </div>
+                    </div>
+                    <div class="rec-banner critical" id="rec-4" style="display:none">
+                        <span class="rec-icon">&#9762;</span>
+                        <div class="rec-content">
+                            <div class="rec-title" style="color:var(--red)">EMERGENCY PROTOCOL ACTIVE</div>
+                            <div class="rec-text">Critical density levels. Initiate evacuation procedures, alert emergency services, activate PA system for crowd dispersal instructions.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Critical Events Log -->
+                <div class="insight-card analysis-full">
+                    <div class="insight-title"><span class="icon">&#128997;</span> CRITICAL EVENTS LOG</div>
+                    <div class="alert-list" id="ana-critical-log">
+                        <div class="no-alerts">
+                            <div class="ok-icon">&#10003;</div>
+                            <div>No critical events recorded</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer>
+            CrowdSafe Engine v3.0 &mdash; Crowd Risk Analysis System &mdash; Pure client-side simulation
+        </footer>
+
+    </div>
+
+    <script>
+    // ================================================================
+    // CROWDSAGE ENGINE v3.0 - Pure Client-Side Simulation
+    // All analysis, prediction, and rendering runs in the browser.
+    // ================================================================
+
+    // ---- STATE ----
+    const state = {
+        running: false,
+        frameIdx: 0,
+        count: 0,
+        density: 0,
+        status: 'SAFE',
+        threatLevel: 'NOMINAL',
+        phase: 'SAFE',
+        riskScore: 0,
+        peakDensity: 0,
+        totalDetected: 0,
+        frames: 0,
+        startTime: null,
+        areaSqm: 500,
+        zoneName: 'ZONE-ALPHA',
+        densityHistory: [],
+        alertHistory: [],
+        lastAlertTime: 0,
+        animationId: null,
+        lastFrameTime: 0,
+    };
+
+    // ---- THRESHOLDS ----
+    const THRESHOLDS = {
+        SAFE: [0, 2],
+        COMFORTABLE: [2, 4],
+        CAUTION: [4, 5],
+        WARNING: [5, 7],
+        CRITICAL: [7, Infinity],
+    };
+
+    const THREAT_MAP = {
+        SAFE: 'NOMINAL', COMFORTABLE: 'LOW', CAUTION: 'GUARDED',
+        WARNING: 'ELEVATED', CRITICAL: 'EXTREME',
+    };
+
+    const STATUS_COLORS = {
+        SAFE: '#00ff64', COMFORTABLE: '#00ff64', CAUTION: '#ffdc00',
+        WARNING: '#ff8c00', CRITICAL: '#ff0040',
+    };
+
+    const THREAT_COLORS = {
+        NOMINAL: '#00ff64', LOW: '#00ff64', GUARDED: '#ffdc00',
+        ELEVATED: '#ff8c00', EXTREME: '#ff0040',
+    };
+
+    const RISK_INFO = {
+        NOMINAL: { color: '#00ff64', desc: 'All systems operational. Crowd density within safe limits.' },
+        LOW: { color: '#00ff64', desc: 'Low risk. Continue monitoring.' },
+        GUARDED: { color: '#ffdc00', desc: 'Guarded status. Increase observation frequency.' },
+        ELEVATED: { color: '#ff8c00', desc: 'Elevated risk. Prepare intervention protocols.' },
+        EXTREME: { color: '#ff0040', desc: 'CRITICAL. Emergency protocol triggered. Evacuate zone.' },
+    };
+
+    // ---- HELPERS ----
+    function getStatus(density) {
+        for (const [s, [lo, hi]] of Object.entries(THRESHOLDS)) {
+            if (lo <= density && density < hi) return s;
+        }
+        return 'CRITICAL';
+    }
+
+    function getThreat(density) { return THREAT_MAP[getStatus(density)] || 'NOMINAL'; }
+
+    function computeRisk(density) { return Math.min(100, Math.round((density / 8) * 100)); }
+
+    function formatRuntime(ms) {
+        const s = Math.floor(ms / 1000);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+    }
+
+    // ---- SIMULATION ENGINE ----
+    function generateSimulationStep(frameIdx) {
+        const TOTAL_DURATION = 300;
+        const cyclePos = frameIdx % TOTAL_DURATION;
+
+        let targetDensity, phase, phaseColor;
+
+        if (cyclePos < 50) {
+            targetDensity = 0.5 + (cyclePos / 50) * 1.0;
+            phase = 'SAFE';
+            phaseColor = '#00ff64';
+        } else if (cyclePos < 100) {
+            targetDensity = 1.5 + ((cyclePos - 50) / 50) * 2.0;
+            phase = 'COMFORTABLE';
+            phaseColor = '#00ff64';
+        } else if (cyclePos < 150) {
+            targetDensity = 3.5 + ((cyclePos - 100) / 50) * 1.0;
+            phase = 'CAUTION';
+            phaseColor = '#ffdc00';
+        } else if (cyclePos < 200) {
+            targetDensity = 4.5 + ((cyclePos - 150) / 50) * 2.0;
+            phase = 'WARNING';
+            phaseColor = '#ff8c00';
+        } else if (cyclePos < 250) {
+            targetDensity = 6.5 + ((cyclePos - 200) / 50) * 1.5;
+            phase = 'CRITICAL';
+            phaseColor = '#ff0040';
+        } else if (cyclePos < 280) {
+            targetDensity = 8.0 - ((cyclePos - 250) / 30) * 3.0;
+            phase = 'RECOVERING';
+            phaseColor = '#ff8c00';
+        } else {
+            targetDensity = Math.max(0.5, 5.0 - ((cyclePos - 280) / 20) * 4.5);
+            phase = 'RECOVERING';
+            phaseColor = '#ffdc00';
+        }
+
+        const noise = (Math.random() - 0.5) * targetDensity * 0.1;
+        const density = Math.max(0.1, targetDensity + noise);
+        const displayCount = Math.round(density * state.areaSqm);
+
+        return { density, phase, phaseColor, displayCount };
+    }
+
+    // ---- CANVAS RENDERING ----
+    const videoCanvas = document.getElementById('video-canvas');
+    const vctx = videoCanvas.getContext('2d');
+
+    function renderVideoFrame(density, phase, phaseColor, displayCount) {
+        const W = 640, H = 480;
+        videoCanvas.width = W;
+        videoCanvas.height = H;
+
+        vctx.fillStyle = '#141828';
+        vctx.fillRect(0, 0, W, H);
+
+        // Grid
+        vctx.strokeStyle = '#1e2035';
+        vctx.lineWidth = 1;
+        for (let gy = 0; gy < H; gy += 40) {
+            vctx.beginPath(); vctx.moveTo(0, gy); vctx.lineTo(W, gy); vctx.stroke();
+        }
+        for (let gx = 0; gx < W; gx += 40) {
+            vctx.beginPath(); vctx.moveTo(gx, 0); vctx.lineTo(gx, H); vctx.stroke();
+        }
+
+        const maxBoxes = Math.min(displayCount, 60);
+        const margin = 50;
+        const usableW = W - 2 * margin;
+        const usableH = H - 2 * margin - 20;
+        const positions = [];
+        const attempts = 0;
+
+        for (let i = 0; i < maxBoxes; i++) {
+            let x, y, tries = 0;
+            let overlap = false;
+            do {
+                x = margin + Math.random() * (usableW - 30);
+                y = margin + 10 + Math.random() * (usableH - 50);
+                overlap = positions.some(([px, py]) =>
+                    Math.abs(x - px) < 30 && Math.abs(y - py) < 30
+                );
+                tries++;
+            } while (overlap && tries < 20);
+
+            positions.push([x, y]);
+            const pw = 20 + (Math.random() - 0.5) * 10;
+            const ph = 35 + (Math.random() - 0.5) * 10;
+
+            // Hex color to RGB
+            const hex = phaseColor;
+            const r = parseInt(hex.slice(1,3),16);
+            const g = parseInt(hex.slice(3,5),16);
+            const b = parseInt(hex.slice(5,7),16);
+
+            vctx.strokeStyle = hex;
+            vctx.lineWidth = 2;
+            vctx.strokeRect(x, y, pw, ph);
+            vctx.fillStyle = `rgba(${r},${g},${b},0.3)`;
+            vctx.fillRect(x, y, pw, ph);
+
+            // Center dot
+            vctx.beginPath();
+            vctx.arc(x + pw/2, y + ph/2, 3, 0, Math.PI * 2);
+            vctx.fillStyle = 'rgba(255,255,255,0.8)';
+            vctx.fill();
+        }
+
+        // Status bar at bottom
+        vctx.fillStyle = 'rgba(0,0,0,0.6)';
+        vctx.fillRect(0, H - 24, W, 24);
+        vctx.font = '11px Share Tech Mono';
+        vctx.fillStyle = phaseColor;
+        vctx.fillText(`${displayCount} people  |  ${density.toFixed(2)}/m2  |  ${phase}`, 10, H - 8);
+        vctx.fillStyle = '#8080a0';
+        vctx.textAlign = 'right';
+        vctx.fillText(`${phase}`, W - 10, H - 8);
+        vctx.textAlign = 'left';
+
+        // Phase label
+        vctx.font = 'bold 14px Orbitron';
+        vctx.fillStyle = phaseColor;
+        vctx.fillText(phase, 12, H - 32);
+
+        // Glow effect for critical
+        if (phase === 'CRITICAL') {
+            const pulse = 0.3 + 0.3 * Math.sin(Date.now() / 250);
+            vctx.strokeStyle = `rgba(255,0,64,${pulse})`;
+            vctx.lineWidth = 4;
+            vctx.strokeRect(2, 2, W - 4, H - 4);
+        }
+    }
+
+    // ---- MAIN LOOP ----
+    function simulationLoop(timestamp) {
+        if (!state.running) return;
+
+        const fps = parseInt(document.getElementById('sim-fps').value) || 10;
+        const interval = 1000 / fps;
+
+        if (timestamp - state.lastFrameTime >= interval) {
+            state.lastFrameTime = timestamp;
+
+            const { density, phase, phaseColor, displayCount } = generateSimulationStep(state.frameIdx);
+
+            state.density = density;
+            state.phase = phase;
+            state.status = getStatus(density);
+            state.threatLevel = getThreat(density);
+            state.riskScore = computeRisk(density);
+            state.count = displayCount;
+            state.frameIdx++;
+            state.frames++;
+            state.totalDetected += displayCount;
+
+            if (density > state.peakDensity) state.peakDensity = density;
+
+            state.densityHistory.push(density);
+            if (state.densityHistory.length > 120) state.densityHistory.shift();
+
+            // Alerts
+            if (state.status === 'WARNING' || state.status === 'CRITICAL') {
+                const now = Date.now();
+                if (now - state.lastAlertTime > 3000) {
+                    const alert = {
+                        timestamp: new Date().toISOString(),
+                        zone: state.zoneName,
+                        density: density,
+                        count: displayCount,
+                        status: state.status,
+                        message: `${state.status}: ${state.zoneName} at ${density.toFixed(2)} ppl/m2 (${displayCount} detected)`,
+                    };
+                    state.alertHistory.push(alert);
+                    state.lastAlertTime = now;
+                }
+            }
+
+            renderVideoFrame(density, phase, phaseColor, displayCount);
+            updateDashboard();
+            updateAnalysis();
+        }
+
+        state.animationId = requestAnimationFrame(simulationLoop);
+    }
+
+    // ---- DASHBOARD UPDATE ----
+    function updateDashboard() {
+        const runtime = state.startTime ? Date.now() - state.startTime : 0;
+        const runtimeStr = formatRuntime(runtime);
+        const statusColor = STATUS_COLORS[state.status] || '#00ff64';
+        const threatColor = THREAT_COLORS[state.threatLevel] || '#00ff64';
+
+        // Header
+        document.getElementById('runtime-display').textContent = `RUNTIME: ${runtimeStr}`;
+        document.getElementById('frames-display').textContent = `FRAMES: ${state.frames}`;
+
+        // Video overlay
+        document.getElementById('feed-zone').textContent = state.zoneName;
+        document.getElementById('feed-timestamp').textContent = runtimeStr.split(':').slice(1).join(':');
+        document.getElementById('feed-threat').textContent = state.threatLevel;
+        document.getElementById('feed-threat').style.color = threatColor;
+        document.getElementById('feed-count').textContent = `${state.count} people`;
+        document.getElementById('feed-density').textContent = `${state.density.toFixed(2)}/m2`;
+        document.getElementById('feed-status').textContent = state.status;
+        document.getElementById('feed-status').style.color = statusColor;
+
+        // Metrics bar
+        document.getElementById('metric-people').textContent = state.count;
+        document.getElementById('metric-density').textContent = state.density.toFixed(2);
+        document.getElementById('metric-risk').textContent = state.riskScore;
+        document.getElementById('metric-risk').style.color = statusColor;
+        document.getElementById('metric-alerts').textContent = state.alertHistory.length;
+        document.getElementById('meta-peak').textContent = state.peakDensity.toFixed(2);
+        document.getElementById('meta-total').textContent = state.totalDetected;
+        document.getElementById('meta-zone').textContent = state.zoneName;
+        document.getElementById('meta-source').textContent = 'SIM';
+        document.getElementById('phase-display').textContent = state.phase;
+        document.getElementById('phase-display').style.color = statusColor;
+
+        // Risk ring
+        const circumference = 264;
+        const offset = circumference - (state.riskScore / 100) * circumference;
+        const ringFill = document.getElementById('risk-ring-fill');
+        ringFill.style.strokeDashoffset = offset;
+        ringFill.style.stroke = statusColor;
+
+        const ringVal = document.getElementById('risk-ring-value');
+        ringVal.textContent = state.riskScore;
+        ringVal.style.color = statusColor;
+
+        const riskLevelDisplay = document.getElementById('risk-level-display');
+        riskLevelDisplay.textContent = state.threatLevel;
+        riskLevelDisplay.style.color = threatColor;
+
+        const info = RISK_INFO[state.threatLevel] || RISK_INFO.NOMINAL;
+        document.getElementById('risk-desc').textContent = info.desc;
+
+        // Density chart
+        drawDensityChart();
+
+        // Alert list
+        const alertList = document.getElementById('alert-list');
+        if (state.alertHistory.length > 0) {
+            alertList.innerHTML = state.alertHistory.slice(-10).map(a => {
+                const cls = a.status === 'CRITICAL' ? 'critical' : 'warning';
+                const ts = a.timestamp.split('T')[1].substring(0, 8);
+                const color = a.status === 'CRITICAL' ? '#ff0040' : '#ff8c00';
+                return `<div class="alert-item ${cls}">
+                    <span class="alert-time">${ts}</span>
+                    <span class="alert-msg" style="color:${color}">${a.message}</span>
+                </div>`;
+            }).join('');
+        }
+    }
+
+    // ---- DENSITY CHART ----
+    const densityCanvas = document.getElementById('density-canvas');
+    const dctx = densityCanvas.getContext('2d');
+
+    function drawDensityChart() {
+        const w = densityCanvas.parentElement.offsetWidth;
+        const h = 120;
+        densityCanvas.width = w;
+        densityCanvas.height = h;
+        dctx.clearRect(0, 0, w, h);
+
+        const history = state.densityHistory;
+        if (history.length < 2) return;
+
+        const maxVal = Math.max(...history, 8);
+        const pad = 4;
+        const chartW = w - 2 * pad;
+        const chartH = h - 2 * pad;
+
+        // Threshold lines
+        [2, 4, 5, 7].forEach(threshold => {
+            const y = pad + chartH - (threshold / maxVal) * chartH;
+            dctx.beginPath();
+            dctx.strokeStyle = 'rgba(48,40,80,0.5)';
+            dctx.lineWidth = 0.5;
+            dctx.moveTo(pad, y);
+            dctx.lineTo(w - pad, y);
+            dctx.stroke();
+            dctx.font = '8px Share Tech Mono';
+            dctx.fillStyle = 'rgba(128,128,160,0.5)';
+            dctx.fillText(threshold.toString(), 5, y - 1);
+        });
+
+        // Fill area
+        dctx.beginPath();
+        history.forEach((v, i) => {
+            const x = pad + (i / (history.length - 1)) * chartW;
+            const y = pad + chartH - (v / maxVal) * chartH;
+            if (i === 0) dctx.moveTo(x, y);
+            else dctx.lineTo(x, y);
+        });
+        dctx.lineTo(pad + chartW, pad + chartH);
+        dctx.lineTo(pad, pad + chartH);
+        dctx.closePath();
+        dctx.fillStyle = 'rgba(0,200,255,0.08)';
+        dctx.fill();
+
+        // Line
+        dctx.beginPath();
+        history.forEach((v, i) => {
+            const x = pad + (i / (history.length - 1)) * chartW;
+            const y = pad + chartH - (v / maxVal) * chartH;
+            const color = v >= 7 ? '#ff0040' : v >= 5 ? '#ff8c00' : v >= 4 ? '#ffdc00' : '#00ff64';
+            dctx.strokeStyle = color;
+            dctx.lineWidth = 1.5;
+            if (i === 0) dctx.moveTo(x, y);
+            else dctx.lineTo(x, y);
+        });
+        dctx.stroke();
+    }
+
+    // ---- ANALYSIS UPDATE ----
+    function updateAnalysis() {
+        const history = state.densityHistory;
+        const alerts = state.alertHistory;
+        const density = state.density;
+
+        // Summary stats
+        if (history.length > 0) {
+            const avg = history.reduce((a, b) => a + b, 0) / history.length;
+            const max = Math.max(...history);
+            const mean = avg;
+            const variance = history.reduce((a, b) => a + (b - mean) ** 2, 0) / history.length;
+            const std = Math.sqrt(variance);
+
+            document.getElementById('ana-avg-density').textContent = avg.toFixed(2);
+            document.getElementById('ana-max-density').textContent = max.toFixed(2);
+            document.getElementById('ana-std-density').textContent = std.toFixed(2);
+        }
+
+        document.getElementById('ana-total-alerts').textContent = alerts.length;
+
+        // Phase breakdown bar
+        if (history.length > 0) {
+            const counts = { SAFE: 0, COMFORTABLE: 0, CAUTION: 0, WARNING: 0, CRITICAL: 0 };
+            history.forEach(v => {
+                if (v < 2) counts.SAFE++;
+                else if (v < 4) counts.COMFORTABLE++;
+                else if (v < 5) counts.CAUTION++;
+                else if (v < 7) counts.WARNING++;
+                else counts.CRITICAL++;
+            });
+            const total = history.length;
+            const bar = document.getElementById('phase-bar');
+            const colors = { SAFE: '#00ff64', COMFORTABLE: '#00cc44', CAUTION: '#ffdc00', WARNING: '#ff8c00', CRITICAL: '#ff0040' };
+            const labels = { SAFE: 'SAFE', COMFORTABLE: 'COMF', CAUTION: 'CAUT', WARNING: 'WARN', CRITICAL: 'CRIT' };
+            bar.innerHTML = Object.entries(counts).map(([phase, cnt]) => {
+                const pct = total > 0 ? (cnt / total * 100).toFixed(1) : 0;
+                return `<div class="phase-segment" style="background:${colors[phase]};width:${pct}%"><span>${labels[phase]}</span></div>`;
+            }).join('');
+        }
+
+        // Trend analysis
+        if (history.length >= 5) {
+            const recent = history.slice(-5);
+            const older = history.slice(-10, -5);
+            const recentAvg = recent.reduce((a, b) => a + b, 0) / 5;
+            const olderAvg = older.length > 0 ? older.reduce((a, b) => a + b, 0) / older.length : recentAvg;
+            const diff = recentAvg - olderAvg;
+            const fps = parseInt(document.getElementById('sim-fps').value) || 10;
+            const rate = diff / 5;
+
+            const trendVal = document.getElementById('ana-trend-value');
+            const trendDesc = document.getElementById('ana-trend-desc');
+
+            if (diff > 0.3) {
+                trendVal.innerHTML = `RISING <span class="trend-arrow trend-up">&#8599;</span>`;
+                trendVal.style.color = '#ff0040';
+                trendDesc.textContent = `Density increasing at ${diff.toFixed(2)}/m2 per 5-tick. Immediate attention needed.`;
+            } else if (diff < -0.3) {
+                trendVal.innerHTML = `FALLING <span class="trend-arrow trend-down">&#8601;</span>`;
+                trendVal.style.color = '#00ff64';
+                trendDesc.textContent = `Density decreasing at ${Math.abs(diff).toFixed(2)}/m2 per 5-tick. Situation improving.`;
+            } else {
+                trendVal.innerHTML = `STABLE <span class="trend-arrow trend-stable">&#8594;</span>`;
+                trendVal.style.color = '#ffdc00';
+                trendDesc.textContent = `Density fluctuating within normal range. No significant change detected.`;
+            }
+
+            document.getElementById('ana-rate-change').textContent = `${rate >= 0 ? '+' : ''}${(rate * fps).toFixed(3)}/sec`;
+            const avg5 = history.slice(-10).reduce((a, b) => a + b, 0) / Math.min(10, history.length);
+            const avg15 = history.reduce((a, b) => a + b, 0) / history.length;
+            document.getElementById('ana-5s-avg').textContent = avg5.toFixed(2);
+            document.getElementById('ana-15s-avg').textContent = avg15.toFixed(2);
+
+            const trajEl = document.getElementById('ana-trajectory');
+            if (diff > 0.5) { trajEl.textContent = 'ESCALATING'; trajEl.style.color = '#ff0040'; }
+            else if (diff > 0.2) { trajEl.textContent = 'INCREASING'; trajEl.style.color = '#ff8c00'; }
+            else if (diff < -0.5) { trajEl.textContent = 'DECLINING FAST'; trajEl.style.color = '#00ff64'; }
+            else if (diff < -0.2) { trajEl.textContent = 'DECLINING'; trajEl.style.color = '#00c8ff'; }
+            else { trajEl.textContent = 'STABLE'; trajEl.style.color = '#ffdc00'; }
+
+            // Momentum
+            const momentum = Math.abs(diff) * (diff > 0 ? 1 : -1);
+            const momEl = document.getElementById('ana-momentum');
+            if (momentum > 0.5) { momEl.textContent = 'HIGH+'; momEl.style.color = '#ff0040'; }
+            else if (momentum > 0.2) { momEl.textContent = 'HIGH'; momEl.style.color = '#ff8c00'; }
+            else if (momentum < -0.5) { momEl.textContent = 'LOW-'; momEl.style.color = '#00ff64'; }
+            else if (momentum < -0.2) { momEl.textContent = 'LOW'; momEl.style.color = '#00c8ff'; }
+            else { momEl.textContent = 'NORMAL'; momEl.style.color = '#ffdc00'; }
+        }
+
+        // Threshold analysis
+        const distCaution = Math.max(0, 4 - density);
+        const distWarning = Math.max(0, 5 - density);
+        const distCritical = Math.max(0, 7 - density);
+        const capacityPct = Math.min(100, (density / 7) * 100);
+        const margin = 2 - density;
+
+        document.getElementById('ana-dist-caution').textContent = density >= 4 ? 'BREACHED' : `${distCaution.toFixed(2)}`;
+        document.getElementById('ana-dist-warning').textContent = density >= 5 ? 'BREACHED' : `${distWarning.toFixed(2)}`;
+        document.getElementById('ana-dist-critical').textContent = density >= 7 ? 'BREACHED' : `${distCritical.toFixed(2)}`;
+        document.getElementById('ana-capacity').textContent = `${capacityPct.toFixed(0)}%`;
+
+        const marginEl = document.getElementById('ana-margin');
+        if (margin > 1) { marginEl.textContent = 'SAFE'; marginEl.style.color = '#00ff64'; }
+        else if (margin > 0) { marginEl.textContent = 'MARGINAL'; marginEl.style.color = '#ffdc00'; }
+        else if (margin > -2) { marginEl.textContent = 'WARNING'; marginEl.style.color = '#ff8c00'; }
+        else { marginEl.textContent = 'CRITICAL'; marginEl.style.color = '#ff0040'; }
+
+        const threshStatus = document.getElementById('ana-threshold-status');
+        const threshDesc = document.getElementById('ana-threshold-desc');
+        if (state.status === 'CRITICAL') { threshStatus.textContent = 'CRITICAL'; threshStatus.style.color = '#ff0040'; threshDesc.textContent = 'Critical threshold exceeded. Immediate action required.'; }
+        else if (state.status === 'WARNING') { threshStatus.textContent = 'WARNING'; threshStatus.style.color = '#ff8c00'; threshDesc.textContent = 'Warning threshold exceeded. Prepare intervention.'; }
+        else if (state.status === 'CAUTION') { threshStatus.textContent = 'CAUTION'; threshStatus.style.color = '#ffdc00'; threshDesc.textContent = 'Caution threshold exceeded. Increase monitoring.'; }
+        else { threshStatus.textContent = 'SAFE'; threshStatus.style.color = '#00ff64'; threshDesc.textContent = 'All thresholds within safe limits.'; }
+
+        // KEY OUTPUT INSIGHTS
+        // Flow rate (people entering/leaving per sec)
+        const flowRate = history.length >= 10
+            ? Math.abs(history[history.length - 1] - history[history.length - 10]) / 10 * state.areaSqm / fps
+            : 0;
+        document.getElementById('out-flow-rate').textContent = flowRate.toFixed(1);
+
+        // Congestion level
+        const congEl = document.getElementById('out-congestion');
+        const congSubEl = document.getElementById('out-congestion-sub');
+        if (density < 2) { congEl.textContent = 'LOW'; congEl.style.color = '#00ff64'; congSubEl.textContent = 'Below threshold'; }
+        else if (density < 4) { congEl.textContent = 'MODERATE'; congEl.style.color = '#00c8ff'; congSubEl.textContent = 'Normal operations'; }
+        else if (density < 5) { congEl.textContent = 'HIGH'; congEl.style.color = '#ffdc00'; congSubEl.textContent = 'Approaching limits'; }
+        else if (density < 7) { congEl.textContent = 'SEVERE'; congEl.style.color = '#ff8c00'; congSubEl.textContent = 'Controlled entry'; }
+        else { congEl.textContent = 'DANGEROUS'; congEl.style.color = '#ff0040'; congSubEl.textContent = 'Evacuate zone'; }
+
+        // Time to clear (at current density)
+        const clearTime = density > 0 ? Math.ceil(density * state.areaSqm / Math.max(flowRate, 1)) : 0;
+        document.getElementById('out-clear-time').textContent = clearTime > 0 ? `${clearTime}s` : '--';
+
+        // Peak forecast
+        const peakEl = document.getElementById('out-peak-forecast');
+        const peakSubEl = document.getElementById('out-peak-sub');
+        if (history.length >= 5) {
+            const slope = linearSlope(history.slice(-10));
+            const forecast = density + slope * 30;
+            peakEl.textContent = `${Math.max(0, forecast).toFixed(2)}/m2`;
+            peakSubEl.textContent = forecast > density ? 'RISING' : forecast < density ? 'FALLING' : 'STABLE';
+            peakEl.style.color = forecast >= 7 ? '#ff0040' : forecast >= 5 ? '#ff8c00' : forecast >= 4 ? '#ffdc00' : '#00ff64';
+        } else {
+            peakEl.textContent = '--';
+            peakSubEl.textContent = 'Collecting data...';
+        }
+
+        // Safety Index (inverse of risk)
+        const safetyIndex = Math.max(0, 100 - state.riskScore);
+        const safetyEl = document.getElementById('out-safety-index');
+        safetyEl.textContent = safetyIndex;
+        safetyEl.style.color = safetyIndex > 70 ? '#00ff64' : safetyIndex > 40 ? '#ffdc00' : '#ff0040';
+
+        // Required Action
+        const actionEl = document.getElementById('out-action');
+        if (state.status === 'CRITICAL') { actionEl.textContent = 'EVACUATE'; actionEl.style.color = '#ff0040'; }
+        else if (state.status === 'WARNING') { actionEl.textContent = 'CONTROL'; actionEl.style.color = '#ff8c00'; }
+        else if (state.status === 'CAUTION') { actionEl.textContent = 'MONITOR'; actionEl.style.color = '#ffdc00'; }
+        else { actionEl.textContent = 'NONE'; actionEl.style.color = '#00ff64'; }
+
+        // Zone capacity
+        const capEl = document.getElementById('out-capacity');
+        capEl.textContent = `${capacityPct.toFixed(0)}%`;
+        capEl.style.color = capacityPct > 80 ? '#ff0040' : capacityPct > 60 ? '#ff8c00' : capacityPct > 40 ? '#ffdc00' : '#00c8ff';
+
+        // Pressure index
+        const pressureEl = document.getElementById('out-pressure');
+        if (density < 2) { pressureEl.textContent = 'LOW'; pressureEl.style.color = '#00ff64'; }
+        else if (density < 4) { pressureEl.textContent = 'NORMAL'; pressureEl.style.color = '#00c8ff'; }
+        else if (density < 5) { pressureEl.textContent = 'HIGH'; pressureEl.style.color = '#ffdc00'; }
+        else if (density < 7) { pressureEl.textContent = 'SEVERE'; pressureEl.style.color = '#ff8c00'; }
+        else { pressureEl.textContent = 'EXTREME'; pressureEl.style.color = '#ff0040'; }
+
+        // Communication status (based on alerts)
+        const commsEl = document.getElementById('out-comms');
+        if (alerts.length === 0) { commsEl.textContent = 'OK'; commsEl.style.color = '#00ff64'; }
+        else if (alerts.length < 3) { commsEl.textContent = 'ACTIVE'; commsEl.style.color = '#ffdc00'; }
+        else if (alerts.length < 6) { commsEl.textContent = 'HIGH'; commsEl.style.color = '#ff8c00'; }
+        else { commsEl.textContent = 'OVERLOADED'; commsEl.style.color = '#ff0040'; }
+
+        // Forecast
+        if (history.length >= 5) {
+            const slope = linearSlope(history);
+            const forecastVals = [];
+            for (let i = 1; i <= 30; i++) {
+                forecastVals.push(Math.max(0, density + slope * i));
+            }
+            const predDensity = forecastVals[0];
+
+            document.getElementById('ana-pred-density').textContent = `${predDensity.toFixed(2)}/m2`;
+            const predStatus = getStatus(predDensity);
+            const predColor = STATUS_COLORS[predStatus] || '#00ff64';
+            document.getElementById('ana-pred-status').innerHTML =
+                `<span class="pred-badge pred-${predStatus.toLowerCase()}" style="color:${predColor};background:${predColor}22">${predStatus}</span>`;
+
+            let ttCaution = slope > 0 && distCaution > 0 ? Math.ceil(distCaution / slope) : Infinity;
+            let ttCritical = slope > 0 && distCritical > 0 ? Math.ceil(distCritical / slope) : Infinity;
+            document.getElementById('ana-time-caution').textContent = ttCaution > 0 && ttCaution < 999 ? `~${ttCaution}s` : 'N/A (safe)';
+            document.getElementById('ana-time-critical').textContent = ttCritical > 0 && ttCritical < 999 ? `~${ttCritical}s` : 'N/A (safe)';
+
+            window._forecastData = { history, forecastVals };
+            if (document.getElementById('tab-content-analysis').classList.contains('active')) {
+                drawForecastChart();
+            }
+        } else {
+            document.getElementById('ana-pred-density').textContent = '--';
+            document.getElementById('ana-pred-status').innerHTML = `<span class="pred-badge pred-safe">--</span>`;
+            document.getElementById('ana-time-caution').textContent = 'Collecting data...';
+            document.getElementById('ana-time-critical').textContent = 'Collecting data...';
+        }
+
+        // Incident probability
+        const probDensity = Math.min(100, (density / 7) * 100);
+        const probVelocity = history.length >= 5 ? Math.min(100, Math.abs(parseFloat(document.getElementById('ana-rate-change').textContent) || 0) * 100) : 0;
+        const probTrend = history.length >= 5 ? Math.max(0, (parseFloat(document.getElementById('ana-rate-change').textContent) || 0) * 50) : 0;
+        const probAlerts = Math.min(100, alerts.length * 20);
+
+        const totalProb = Math.min(100, Math.round(probDensity * 0.3 + probVelocity * 0.2 + Math.max(0, probTrend) * 0.2 + probAlerts * 0.3));
+
+        document.getElementById('ana-prob-density').textContent = Math.round(probDensity);
+        document.getElementById('ana-prob-velocity').textContent = Math.round(probVelocity);
+        document.getElementById('ana-prob-trend').textContent = Math.round(Math.max(0, probTrend));
+        document.getElementById('ana-prob-alerts').textContent = Math.round(probAlerts);
+
+        const probBar = document.getElementById('prob-bar');
+        const probVal = document.getElementById('prob-val');
+        const probDesc = document.getElementById('ana-incident-desc');
+
+        probBar.style.width = `${totalProb}%`;
+        probVal.textContent = `${totalProb}%`;
+
+        if (totalProb < 25) { probBar.style.background = '#00ff64'; probVal.style.color = '#00ff64'; probDesc.textContent = 'Low probability. Continue routine monitoring.'; }
+        else if (totalProb < 50) { probBar.style.background = '#ffdc00'; probVal.style.color = '#ffdc00'; probDesc.textContent = 'Moderate probability. Increase monitoring frequency.'; }
+        else if (totalProb < 75) { probBar.style.background = '#ff8c00'; probVal.style.color = '#ff8c00'; probDesc.textContent = 'High probability. Deploy additional personnel.'; }
+        else { probBar.style.background = '#ff0040'; probVal.style.color = '#ff0040'; probDesc.textContent = 'CRITICAL probability. Activate emergency protocols.'; }
+
+        // Recommendations
+        ['rec-1', 'rec-2', 'rec-3', 'rec-4'].forEach(id => document.getElementById(id).style.display = 'none');
+        if (state.status === 'CRITICAL') document.getElementById('rec-4').style.display = 'flex';
+        else if (state.status === 'WARNING') { document.getElementById('rec-3').style.display = 'flex'; document.getElementById('rec-1').style.display = 'flex'; }
+        else if (state.status === 'CAUTION') { document.getElementById('rec-2').style.display = 'flex'; document.getElementById('rec-1').style.display = 'flex'; }
+        else document.getElementById('rec-1').style.display = 'flex';
+
+        // Critical events log
+        const critLog = document.getElementById('ana-critical-log');
+        const critAlerts = alerts.filter(a => a.status === 'CRITICAL' || a.status === 'WARNING');
+        if (critAlerts.length > 0) {
+            critLog.innerHTML = critAlerts.slice(-10).map(a => {
+                const cls = a.status === 'CRITICAL' ? 'critical' : 'warning';
+                const ts = a.timestamp.split('T')[1].substring(0, 8);
+                const color = a.status === 'CRITICAL' ? '#ff0040' : '#ff8c00';
+                return `<div class="alert-item ${cls}">
+                    <span class="alert-time">${ts}</span>
+                    <span class="alert-msg" style="color:${color}">${a.message}</span>
+                </div>`;
+            }).join('');
+        } else {
+            critLog.innerHTML = `<div class="no-alerts"><div class="ok-icon">&#10003;</div><div>No critical events recorded</div></div>`;
+        }
+    }
+
+    // ---- FORECAST CHART ----
+    function drawForecastChart() {
+        const canvas = document.getElementById('forecast-canvas');
+        if (!canvas) return;
+        const fc = canvas.getContext('2d');
+        const w = canvas.parentElement.offsetWidth;
+        const h = 100;
+        canvas.width = w;
+        canvas.height = h;
+        fc.clearRect(0, 0, w, h);
+
+        const data = window._forecastData;
+        if (!data || data.history.length < 5) return;
+
+        const { history, forecastVals } = data;
+        const combined = [...history, ...forecastVals];
+        const maxVal = Math.max(...combined, 8);
+        const histLen = history.length;
+        const totalLen = combined.length;
+        const pad = 4;
+        const chartW = w - 2 * pad;
+        const chartH = h - 2 * pad;
+
+        [4, 5, 7].forEach(th => {
+            const y = pad + chartH - (th / maxVal) * chartH;
+            fc.beginPath();
+            fc.strokeStyle = th === 7 ? 'rgba(255,0,64,0.3)' : 'rgba(255,220,0,0.2)';
+            fc.lineWidth = 0.5;
+            fc.setLineDash([3, 3]);
+            fc.moveTo(pad, y);
+            fc.lineTo(w - pad, y);
+            fc.stroke();
+            fc.setLineDash([]);
+        });
+
+        // Historical (solid)
+        fc.beginPath();
+        history.forEach((v, i) => {
+            const x = pad + (i / (totalLen - 1)) * chartW;
+            const y = pad + chartH - (v / maxVal) * chartH;
+            if (i === 0) fc.moveTo(x, y);
+            else fc.lineTo(x, y);
+        });
+        fc.strokeStyle = '#00c8ff';
+        fc.lineWidth = 1.5;
+        fc.stroke();
+
+        // Forecast (dashed)
+        fc.beginPath();
+        forecastVals.forEach((v, i) => {
+            const x = pad + ((histLen + i) / (totalLen - 1)) * chartW;
+            const y = pad + chartH - (Math.max(0, v) / maxVal) * chartH;
+            if (i === 0 && history.length > 0) {
+                const lastX = pad + ((histLen - 1) / (totalLen - 1)) * chartW;
+                const lastY = pad + chartH - (history[history.length - 1] / maxVal) * chartH;
+                fc.moveTo(lastX, lastY);
+            }
+            fc.lineTo(x, y);
+        });
+        fc.strokeStyle = '#a040ff';
+        fc.lineWidth = 1.5;
+        fc.setLineDash([4, 4]);
+        fc.stroke();
+        fc.setLineDash([]);
+
+        // Divider
+        const divX = pad + (histLen / (totalLen - 1)) * chartW;
+        fc.beginPath();
+        fc.strokeStyle = 'rgba(160,0,255,0.5)';
+        fc.lineWidth = 1;
+        fc.moveTo(divX, pad);
+        fc.lineTo(divX, h - pad);
+        fc.stroke();
+    }
+
+    // Linear regression slope
+    function linearSlope(values) {
+        const n = values.length;
+        if (n < 2) return 0;
+        let num = 0, den = 0;
+        const xMean = (n - 1) / 2;
+        const yMean = values.reduce((a, b) => a + b, 0) / n;
+        for (let i = 0; i < n; i++) {
+            num += (i - xMean) * (values[i] - yMean);
+            den += (i - xMean) ** 2;
+        }
+        return den !== 0 ? num / den : 0;
+    }
+
+    // ---- START / STOP ----
+    function startSimulation() {
+        state.zoneName = document.getElementById('zone-name').value || 'ZONE-ALPHA';
+        state.areaSqm = parseFloat(document.getElementById('area-sqm').value) || 500;
+        state.running = true;
+        state.frameIdx = 0;
+        state.count = 0;
+        state.density = 0;
+        state.status = 'SAFE';
+        state.threatLevel = 'NOMINAL';
+        state.phase = 'SAFE';
+        state.riskScore = 0;
+        state.peakDensity = 0;
+        state.totalDetected = 0;
+        state.frames = 0;
+        state.startTime = Date.now();
+        state.densityHistory = [];
+        state.alertHistory = [];
+        state.lastAlertTime = 0;
+        state.lastFrameTime = 0;
+
+        document.getElementById('btn-start').style.display = 'none';
+        document.getElementById('btn-stop').style.display = '';
+        document.getElementById('no-signal').style.display = 'none';
+        document.getElementById('video-canvas').style.display = 'block';
+        document.getElementById('video-overlay').style.display = 'flex';
+        document.getElementById('video-bottom').style.display = 'flex';
+        document.getElementById('scanline').style.display = 'block';
+        document.getElementById('live-dot').classList.remove('inactive');
+        document.getElementById('live-text').textContent = 'LIVE';
+        document.getElementById('panel-zone-name').textContent = `LIVE FEED — SIMULATION`;
+        document.getElementById('alert-list').innerHTML = `<div class="no-alerts"><div class="ok-icon">&#10003;</div><div>ALL SYSTEMS NOMINAL</div><div style="font-size:0.6rem;margin-top:4px">No alerts triggered</div></div>`;
+
+        state.animationId = requestAnimationFrame(simulationLoop);
+    }
+
+    function stopSimulation() {
+        state.running = false;
+        if (state.animationId) {
+            cancelAnimationFrame(state.animationId);
+            state.animationId = null;
+        }
+        document.getElementById('btn-start').style.display = '';
+        document.getElementById('btn-stop').style.display = 'none';
+        document.getElementById('video-canvas').style.display = 'none';
+        document.getElementById('no-signal').style.display = 'flex';
+        document.getElementById('video-overlay').style.display = 'none';
+        document.getElementById('video-bottom').style.display = 'none';
+        document.getElementById('scanline').style.display = 'none';
+        document.getElementById('live-dot').classList.add('inactive');
+        document.getElementById('live-text').textContent = 'OFFLINE';
+        document.getElementById('panel-zone-name').textContent = 'LIVE FEED — IDLE';
+    }
+
+    // ---- TAB SWITCHING ----
+    function switchTab(tabName) {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelector(`.nav-tab[data-tab="${tabName}"]`).classList.add('active');
+        document.getElementById(`tab-content-${tabName}`).classList.add('active');
+        if (tabName === 'analysis') drawForecastChart();
+    }
+
+    </script>
+</body>
+</html>
